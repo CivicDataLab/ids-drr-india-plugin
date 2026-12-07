@@ -1,13 +1,12 @@
 name: Notify deploy
 # Tells the data-management repo to rebuild and redeploy with this revision:
-# push to main -> plugin-updated (development); push to production -> plugin-released
-# (production, waits for approval there). Promote to production by fast-forwarding
-# the `production` branch to a main commit that passed on dev.
+# push to dev -> plugin-updated (development); push to main -> plugin-released
+# (production, waits for approval there). Promote by merging dev into main.
 # Forks: set repo variable DEPLOY_REPO (repo name, same owner) to enable, and
 # secret DEPLOY_DISPATCH_PAT (contents:write on that repo).
 on:
   push:
-    branches: [main, production]
+    branches: [dev, main]
 permissions: {}
 jobs:
   dispatch:
@@ -21,6 +20,6 @@ jobs:
           -f "client_payload[before]=$BEFORE" -f "client_payload[after]=$AFTER"
         env:
           GH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_PAT }}
-          EVENT: ${{ github.ref_name == 'production' && 'plugin-released' || 'plugin-updated' }}
+          EVENT: ${{ github.ref_name == 'main' && 'plugin-released' || 'plugin-updated' }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.event.after }}
